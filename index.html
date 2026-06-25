@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="mikiyas — frontend engineer specializing in WebGL, Three.js, and creative development.">
+    <title>mikiyas __portfolio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { mono: ['"JetBrains Mono"', 'monospace'] },
+                    colors: {
+                        t: {
+                            bg: '#0A0E0A', panel: '#1A1F1A', text: '#D4D4D0',
+                            green: '#39FF6A', muted: '#6B7280', border: '#2A302A', dim: '#3A403A'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --bg: #0A0E0A; --fg: #D4D4D0; --muted: #6B7280;
+            --accent: #39FF6A; --card: #1A1F1A; --border: #2A302A; --dim: #3A403A;
+        }
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'JetBrains Mono', monospace;
+            background: var(--bg); color: var(--fg);
+            min-height: 100vh; overflow-x: hidden;
+        }
+        /* Subtle grid background */
+        body::before {
+            content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+            background-image:
+                linear-gradient(rgba(57,255,106,0.015) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(57,255,106,0.015) 1px, transparent 1px);
+            background-size: 48px 48px;
+        }
+        /* Scanlines */
+        body::after {
+            content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 9998;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.035) 2px, rgba(0,0,0,0.035) 4px);
+        }
+        /* Blinking cursor */
+        @keyframes blink { 0%,49%{opacity:1} 50%,100%{opacity:0} }
+        .cursor-blink {
+            display: inline-block; width: 9px; height: 1.15em;
+            background: var(--accent); margin-left: 2px;
+            vertical-align: text-bottom; animation: blink 1s step-end infinite;
+        }
+        /* CRT flicker */
+        @keyframes flicker { 0%{opacity:.97} 5%{opacity:.94} 10%{opacity:.98} 50%{opacity:.96} 100%{opacity:.98} }
+        .crt { animation: flicker 5s infinite; }
+        /* Section reveal */
+        .cmd-section { opacity:0; transform:translateY(16px); transition: opacity .5s ease, transform .5s ease; }
+        .cmd-section.revealed { opacity:1; transform:translateY(0); }
+        /* Line reveal */
+        .line-reveal { opacity:0; transform:translateY(6px); transition: opacity .35s ease, transform .35s ease; }
+        .line-reveal.visible { opacity:1; transform:translateY(0); }
+        /* Glow classes */
+        .glow { color:var(--accent); text-shadow: 0 0 8px rgba(57,255,106,.35), 0 0 24px rgba(57,255,106,.1); }
+        .glow-soft { color:var(--accent); text-shadow: 0 0 4px rgba(57,255,106,.2); }
+        /* Terminal panel */
+        .tpanel { background:var(--card); border:1px solid var(--border); border-radius:2px; }
+        /* JSON syntax */
+        .jk { color: var(--accent); } .js { color: #FFB86C; } .jn { color: #BD93F9; } .jb { color: var(--muted); }
+        /* Scrollbar */
+        ::-webkit-scrollbar { width:5px; }
+        ::-webkit-scrollbar-track { background:var(--bg); }
+        ::-webkit-scrollbar-thumb { background:var(--dim); }
+        ::-webkit-scrollbar-thumb:hover { background:var(--muted); }
+        /* Focus */
+        *:focus-visible { outline:1px solid var(--accent); outline-offset:2px; }
+        /* Project card */
+        .proj-card { transition: border-color .25s, background .25s, transform .25s; cursor:pointer; }
+        .proj-card:hover { border-color:var(--accent); background:rgba(57,255,106,.025); transform:translateX(4px); }
+        /* Nav link */
+        .nav-cmd { position:relative; transition:color .2s; }
+        .nav-cmd::after {
+            content:''; position:absolute; bottom:-3px; left:0; width:0; height:1px;
+            background:var(--accent); transition:width .3s;
+        }
+        .nav-cmd:hover::after, .nav-cmd.active::after { width:100%; }
+        .nav-cmd:hover, .nav-cmd.active { color:var(--accent); }
+        /* Skill bar */
+        .sk-bg { background:var(--border); height:3px; border-radius:0; }
+        .sk-fill { height:3px; background:var(--accent); border-radius:0; width:0; transition: width 1.2s cubic-bezier(.22,1,.36,1); }
+        /* Timeline */
+        .tl-line { position:absolute; left:0; top:0; bottom:0; width:1px; background:var(--border); }
+        .tl-dot {
+            position:absolute; left:-3px; top:7px; width:7px; height:7px;
+            background:var(--accent); border-radius:50%;
+            box-shadow:0 0 8px rgba(57,255,106,.4);
+        }
+        /* 3D container */
+        #three-box {
+            position:absolute; top:0; right:0; width:58%; height:100%;
+            z-index:0; opacity:.8;
+            filter: drop-shadow(0 0 12px rgba(57,255,106,.08));
+        }
+        @media(max-width:768px) {
+            #three-box { width:100%; height:55%; opacity:.35; position:relative; }
+        }
+        /* Hero gradient overlay for readability */
+        .hero-grad {
+            position:absolute; inset:0; z-index:1; pointer-events:none;
+            background: linear-gradient(90deg, var(--bg) 45%, rgba(10,14,10,.6) 75%, transparent 100%);
+        }
+        @media(max-width:768px) {
+            .hero-grad { background: linear-gradient(180deg, var(--bg) 10%, rgba(10,14,10,.7) 60%, var(--bg) 100%); }
+        }
+        /* Mouse glow */
+        #mouse-glow {
+            position:fixed; width:500px; height:500px; border-radius:50%; pointer-events:none; z-index:1;
+            background:radial-gradient(circle, rgba(57,255,106,.025) 0%, transparent 65%);
+            transform:translate(-50%,-50%); will-change:transform;
+        }
+        /* Title bar dots */
+        .dot { width:8px; height:8px; border-radius:50%; display:inline-block; }
+        /* Reduced motion */
+        @media(prefers-reduced-motion:reduce) {
+            .cursor-blink { animation:none; opacity:1; }
+            .crt { animation:none; }
+            .cmd-section, .line-reveal { transition:none; opacity:1; transform:none; }
+            .sk-fill { transition:none; }
+            html { scroll-behavior:auto; }
+        }
+        /* Contact link */
+        .contact-link { transition: color .2s, padding-left .2s; display:inline-block; }
+        .contact-link:hover { color:var(--accent); padding-left:4px; }
+    </style>
+</head>
+<body class="crt">
+
+<!-- Mouse-following glow -->
+<div id="mouse-glow"></div>
+
+<!-- ========== NAV ========== -->
+<nav class="fixed top-0 left-0 right-0 z-50 tpanel border-t-0 border-l-0 border-r-0" style="border-radius:0" role="navigation" aria-label="Main navigation">
+    <div class="max-w-5xl mx-auto flex items-center justify-between px-4 h-11">
+        <!-- Title bar left: dots -->
+        <div class="flex items-center gap-2">
+            <span class="dot" style="background:#FF5F57"></span>
+            <span class="dot" style="background:#FEBC2E"></span>
+            <span class="dot" style="background:#28C840"></span>
+            <span class="text-t-muted text-xs ml-3 hidden sm:inline">portfolio</span>
+        </div>
+        <!-- Nav commands -->
+        <div class="flex items-center gap-4 sm:gap-5 text-xs text-t-muted overflow-x-auto">
+            <a href="#hero" class="nav-cmd whitespace-nowrap" data-nav>whoami</a>
+            <a href="#skills" class="nav-cmd whitespace-nowrap" data-nav>skills</a>
+            <a href="#projects" class="nav-cmd whitespace-nowrap" data-nav>projects</a>
+            <a href="#experience" class="nav-cmd whitespace-nowrap" data-nav>experience</a>
+            <a href="#contact" class="nav-cmd whitespace-nowrap" data-nav>contact</a>
+        </div>
+    </div>
+</nav>
+
+<main class="relative z-10">
+
+    <!-- ========== HERO: $ whoami ========== -->
+    <section id="hero" class="relative min-h-screen flex items-center pt-11">
+        <div id="three-box" aria-hidden="true"></div>
+        <div class="hero-grad"></div>
+        <div class="relative z-10 w-full max-w-5xl mx-auto px-6 py-20">
+            <div class="max-w-lg">
+                <!-- Command prompt -->
+                <div class="text-sm mb-4 line-reveal" data-delay="0">
+                    <span class="glow-soft">$</span> <span class="text-t-muted">whoami</span>
+                </div>
+                <!-- Name with typing effect -->
+                <div class="text-3xl sm:text-4xl font-bold mb-3 flex items-center">
+                    <span id="typed-name" class="glow"></span><span class="cursor-blink"></span>
+                </div>
+                <!-- Output lines -->
+                <div class="space-y-2 text-sm leading-relaxed">
+                    <p class="text-t-text line-reveal" data-delay="1800">frontend engineer — building things in the browser that<br>shouldn't be possible</p>
+                    <div class="h-4"></div>
+                    <p class="text-t-muted text-xs line-reveal" data-delay="2200"><span class="text-t-dim">location:</span> Addis Ababa, Ethiopia</p>
+                    <p class="text-t-muted text-xs line-reveal" data-delay="2400"><span class="text-t-dim">focus:</span> React.js / Next.js / creative development</p>
+                    <p class="text-t-muted text-xs line-reveal" data-delay="2600"><span class="text-t-dim">status:</span> <span class="glow-soft">open to opportunities</span></p>
+                </div>
+                <!-- Scroll indicator -->
+                <div class="mt-16 line-reveal" data-delay="3200">
+                    <a href="#skills" class="text-t-muted text-xs hover:text-t-green transition-colors flex items-center gap-2" aria-label="Scroll to skills section">
+                        <span class="inline-block w-4 h-4 border border-t-muted rounded-full flex items-center justify-center text-[8px]">↓</span>
+                        scroll for more
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== SKILLS: $ cat skills.json ========== -->
+    <section id="skills" class="max-w-5xl mx-auto px-6 py-20">
+        <div class="cmd-section">
+            <div class="text-sm mb-6"><span class="glow-soft">$</span> <span class="text-t-muted">cat skills.json</span></div>
+            <div class="tpanel p-5 sm:p-6 overflow-x-auto">
+                <pre class="text-xs sm:text-sm leading-relaxed" id="skills-json"></pre>
+            </div>
+            <!-- Skill bars -->
+            <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4" id="skill-bars"></div>
+        </div>
+    </section>
+
+    <!-- ========== PROJECTS: $ ls -la projects/ ========== -->
+    <section id="projects" class="max-w-5xl mx-auto px-6 py-20">
+        <div class="cmd-section">
+            <div class="text-sm mb-6"><span class="glow-soft">$</span> <span class="text-t-muted">projects/</span></div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="project-grid"></div>
+        </div>
+    </section>
+
+    <!-- ========== EXPERIENCE: $ cat experience.log ========== -->
+    <section id="experience" class="max-w-5xl mx-auto px-6 py-20">
+        <div class="cmd-section">
+            <div class="text-sm mb-6"><span class="glow-soft">$</span> <span class="text-t-muted">cat experience.log</span></div>
+            <div class="relative pl-6" id="timeline"></div>
+        </div>
+    </section>
+
+    <!-- ========== CONTACT: $ echo $CONTACT ========== -->
+    <section id="contact" class="max-w-5xl mx-auto px-6 py-20 pb-32">
+        <div class="cmd-section">
+            <div class="text-sm mb-6"><span class="glow-soft">$</span> <span class="text-t-muted">echo $CONTACT</span></div>
+            <div class="tpanel p-5 sm:p-6">
+                <pre class="text-xs sm:text-sm leading-loose" id="contact-json"></pre>
+            </div>
+            <p class="text-t-muted text-xs mt-4">willing to discuss opportunities, collaborations, or just talk shaders.</p>
+        </div>
+    </section>
+
+</main>
+
+<!-- ========== FOOTER ========== -->
+<footer class="relative z-10 border-t border-t-border">
+    <div class="max-w-5xl mx-auto px-6 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-t-muted">
+        <span>&gt; session ended — connection closed</span>
+        <span>mikiendialem &copy; 2026 — built with three.js + caffeine</span>
+    </div>
+</footer>
+
+<!-- ========== UI SCRIPT ========== -->
+<script>
+(function() {
+    /* --- Data --- */
+    const skillsData = {
+        backend: { "node.js": 95, "Express": 85, "Django": 60, "MongoDb": 80 },
+        frontend: { "typescript": 92, "react": 90, "vue": 78, "next": 70 },
+        tooling: { "vite": 88, "webpack": 75, "git": 90, "ci/cd": 72 }
+    };
+
+    const projectsData = [
+        {
+            perm: "drwxr-xr-x", items: "12", user: "miki", group: "staff", size: "4096", date: "Jan 15",
+            name: "smctraderapp/", desc: "Native Android application built with Kotlin that empowers Smart Money Concepts traders with market analysis tools, trade tracking, and a clean, user-friendly interface for improving trading performance.",
+            tags: ["Kotlin", "Next.js", "React"]
+        },
+        {
+            perm: "drwxr-xr-x", items: "8", user: "miki", group: "staff", size: "2816", date: "Dec 03",
+            name: "TradeTracker/", desc: "Web-based trading journal developed with Next.js that enables traders to track trades, analyze performance metrics, manage trading history, and improve decision-making with real-time insights.",
+            tags: ["Next.js", "React", "TypeScript"]
+        },
+        {
+            perm: "drwxr-xr-x", items: "10", user: "miki", group: "staff", size: "3584", date: "Nov 20",
+            name: "CacheDev/", desc: "MERN-based Twitter sentiment analysis platform developed as a CacheDev group project, enabling real-time data collection, sentiment classification, and interactive visualization of social media trends through scalable APIs and dynamic dashboards.",
+            tags: ["React.js", "Node.js", "Express.js", "MongoDb"]
+        },
+        {
+            perm: "drwxr-xr-x", items: "6", user: "miki", group: "staff", size: "2048", date: "Oct 08",
+            name: "Online Food Ordering System/", desc: "Scalable online food ordering platform with dynamic menu management, cart and checkout flow, and real-time order tracking, designed for high-performance user experience and streamlined restaurant operations.",
+            tags: ["React", "SQLite", "Java", "Django"]
+        }
+    ];
+
+    const experienceData = [
+        {
+            date: "2025.10 — present",
+            role: "senior frontend engineer",
+            company: "Eazope Degital Solution",
+            points: [
+                "built real-time 3D collaboration engine with operational transform conflict resolution",
+                "reduced bundle size 42% through aggressive tree-shaking and dynamic imports",
+                "established shader code review standards and glsl linting pipeline"
+            ]
+        },
+        {
+            date: "2024.02 — 2024.04",
+            role: "frontend engineer Intern",
+            company: "InternCarrer",
+            points: [
+                "developed shader-based data visualization for financial analytics dashboards",
+                "implemented custom multi-pass render pipeline with bloom and SSAO post-processing",
+                "spearheaded migration from webpack 4 to vite, cutting dev builds from 28s to 1.8s"
+            ]
+        },
+        {
+            date: "2023.06 — 2023.09",
+            role: "frontend developer Intern",
+            company: "Nuna Tech",
+            points: [
+                "Developed an UML for hospital management system using React and Django",
+                "created shared component library adopted across 8 client projects",
+                "introduced automated visual regression testing, catching 30+ UI bugs pre-release",
+                "designed and implemented accessible color systems meeting WCAG AAA contrast"
+            ]
+        }
+    ];
+
+    const contactData = {
+        github:   "github.com/mikiendialem",
+        email:    "femibiki273@gmail.com",
+        twitter:  "@mikiendialem41",
+        linkedin: "linkedin.com/in/mikiyas-alem"
+    };
+
+    /* --- JSON Syntax Highlighting --- */
+    function highlightJSON(obj) {
+        let json = JSON.stringify(obj, null, 2);
+        json = json.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        return json.replace(/("(\\u[\da-fA-F]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, function(m) {
+            let c = 'jn';
+            if (/^"/.test(m)) { c = /:$/.test(m) ? 'jk' : 'js'; }
+            return '<span class="'+c+'">'+m+'</span>';
+        });
+    }
+
+    /* --- Render Skills JSON --- */
+    document.getElementById('skills-json').innerHTML = highlightJSON(skillsData);
+
+    /* --- Render Skill Bars --- */
+    const barsContainer = document.getElementById('skill-bars');
+    const flatSkills = [];
+    for (const [cat, skills] of Object.entries(skillsData)) {
+        for (const [name, val] of Object.entries(skills)) {
+            flatSkills.push({ name: name.replace(/_/g,' '), val, cat });
+        }
+    }
+    flatSkills.forEach(s => {
+        const div = document.createElement('div');
+        div.innerHTML = `
+            <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-t-text">${s.name}</span>
+                <span class="text-t-muted">${s.val}%</span>
+            </div>
+            <div class="sk-bg"><div class="sk-fill" data-width="${s.val}"></div></div>
+        `;
+        barsContainer.appendChild(div);
+    });
+
+    /* --- Render Projects --- */
+    const projGrid = document.getElementById('project-grid');
+    projectsData.forEach(p => {
+        const card = document.createElement('div');
+        card.className = 'proj-card tpanel p-4 sm:p-5';
+        card.setAttribute('role', 'article');
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('aria-label', p.name);
+        card.innerHTML = `
+            <div class="flex items-center gap-2 text-[11px] text-t-muted mb-2 font-light">
+                <span class="text-t-green">${p.perm}</span>
+                <span>${p.items} ${p.user} ${p.group} ${p.size} ${p.date}</span>
+            </div>
+            <div class="text-t-green font-bold text-sm mb-2">${p.name}</div>
+            <p class="text-t-text text-xs leading-relaxed mb-3 opacity-80">${p.desc}</p>
+            <div class="flex flex-wrap gap-1.5">
+                ${p.tags.map(t => `<span class="text-[10px] px-2 py-0.5 border border-t-border text-t-muted">${t}</span>`).join('')}
+            </div>
+        `;
+        projGrid.appendChild(card);
+    });
+
+    /* --- Render Experience Timeline --- */
+    const tlContainer = document.getElementById('timeline');
+    experienceData.forEach((exp, i) => {
+        const block = document.createElement('div');
+        block.className = 'relative pl-6 pb-10' + (i === experienceData.length - 1 ? ' pb-0' : '');
+        block.innerHTML = `
+            <div class="tl-line"></div>
+            <div class="tl-dot"></div>
+            <div class="text-t-muted text-[11px] mb-1">${exp.date}</div>
+            <div class="text-t-green text-sm font-bold">${exp.role} — <span class="text-t-text font-normal">${exp.company}</span></div>
+            <ul class="mt-2 space-y-1">
+                ${exp.points.map(pt => `<li class="text-t-text text-xs leading-relaxed opacity-80 flex gap-2"><span class="text-t-dim select-none shrink-0">&gt;</span>${pt}</li>`).join('')}
+            </ul>
+        `;
+        tlContainer.appendChild(block);
+    });
+
+    /* --- Render Contact JSON --- */
+    document.getElementById('contact-json').innerHTML = highlightJSON(contactData);
+
+    /* --- Typing Effect for Name --- */
+    const nameEl = document.getElementById('typed-name');
+    const nameText = 'mikiyas endalew';
+    let charIndex = 0;
+    function typeChar() {
+        if (charIndex < nameText.length) {
+            nameEl.textContent += nameText[charIndex];
+            charIndex++;
+            setTimeout(typeChar, 80 + Math.random() * 60);
+        }
+    }
+    setTimeout(typeChar, 400);
+
+    /* --- Staggered Line Reveals --- */
+    document.querySelectorAll('.line-reveal').forEach(el => {
+        const delay = parseInt(el.dataset.delay) || 0;
+        setTimeout(() => el.classList.add('visible'), delay);
+    });
+
+    /* --- IntersectionObserver: Section Reveals + Skill Bars --- */
+    const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(e => {
+            if (e.isIntersecting) {
+                e.target.classList.add('revealed');
+                // Animate skill bars inside this section
+                e.target.querySelectorAll('.sk-fill').forEach(bar => {
+                    setTimeout(() => { bar.style.width = bar.dataset.width + '%'; }, 200);
+                });
+                revealObserver.unobserve(e.target);
+            }
+        });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.cmd-section').forEach(s => revealObserver.observe(s));
+
+    /* --- Active Nav Tracking --- */
+    const sections = document.querySelectorAll('section[id]');
+    const navLinks = document.querySelectorAll('[data-nav]');
+    const navObserver = new IntersectionObserver((entries) => {
+        entries.forEach(e => {
+            if (e.isIntersecting) {
+                navLinks.forEach(l => l.classList.remove('active'));
+                const active = document.querySelector(`[data-nav][href="#${e.target.id}"]`);
+                if (active) active.classList.add('active');
+            }
+        });
+    }, { rootMargin: '-40% 0px -55% 0px' });
+    sections.forEach(s => navObserver.observe(s));
+
+    /* --- Mouse Glow --- */
+    const glow = document.getElementById('mouse-glow');
+    let mouseX = 0, mouseY = 0, glowX = 0, glowY = 0;
+    document.addEventListener('mousemove', e => {
+        mouseX = e.clientX; mouseY = e.clientY;
+    });
+    function animateGlow() {
+        glowX += (mouseX - glowX) * 0.08;
+        glowY += (mouseY - glowY) * 0.08;
+        glow.style.transform = `translate(${glowX - 250}px, ${glowY - 250}px)`;
+        requestAnimationFrame(animateGlow);
+    }
+    animateGlow();
+
+    /* --- Expose scroll/mouse data for Three.js --- */
+    window.__portfolio = { mouseX: 0, mouseY: 0, scrollY: 0 };
+    document.addEventListener('mousemove', e => {
+        window.__portfolio.mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+        window.__portfolio.mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
+    });
+    window.addEventListener('scroll', () => {
+        const heroH = document.getElementById('hero').offsetHeight;
+        window.__portfolio.scrollY = Math.min(1, Math.max(0, window.scrollY / heroH));
+        // Fade 3D canvas on scroll
+        const box = document.getElementById('three-box');
+        if (box) box.style.opacity = Math.max(0, 0.8 - window.__portfolio.scrollY * 1.2);
+    });
+})();
+</script>
+
+<!-- ========== THREE.JS MODULE ========== -->
+<script type="module">
+import * as THREE from 'three';
+
+/* --- Setup --- */
+const container = document.getElementById('three-box');
+if (!container) throw new Error('three-box not found');
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, container.clientWidth / Math.max(1, container.clientHeight), 0.1, 100);
+camera.position.set(0, 0, 5.5);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setSize(container.clientWidth, Math.max(1, container.clientHeight));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setClearColor(0x000000, 0);
+container.appendChild(renderer.domElement);
+
+/* --- Shared Uniforms --- */
+const uniforms = {
+    uTime:   { value: 0 },
+    uMouse:  { value: new THREE.Vector2(0, 0) },
+    uScroll: { value: 0 },
+    uOpacity:{ value: 0.85 }
+};
+
+/* --- Inner Icosahedron (detail 1) --- */
+const icoGeo1 = new THREE.IcosahedronGeometry(Math.max(0.01, 1.8), 1);
+const wireGeo1 = new THREE.WireframeGeometry(icoGeo1);
+const wireMat1 = new THREE.ShaderMaterial({
+    uniforms: uniforms,
+    vertexShader: `
+        uniform float uTime;
+        uniform vec2 uMouse;
+        uniform float uScroll;
+        varying float vDist;
+        void main() {
+            vec3 pos = position;
+            float dist = length(pos);
+            float breath = sin(uTime * 1.5) * 0.06;
+            float noise = sin(pos.x * 5.0 + uTime * 2.0)
+                        * cos(pos.y * 4.0 + uTime * 1.7)
+                        * sin(pos.z * 3.0 + uTime * 1.3);
+            float d = (breath + noise * 0.1) * (1.0 + uScroll * 2.5);
+            pos += normalize(pos + vec3(0.001)) * d;
+            pos.x += uMouse.x * 0.12 * dist;
+            pos.y += uMouse.y * 0.12 * dist;
+            vDist = d;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+        }
+    `,
+    fragmentShader: `
+        uniform float uTime;
+        uniform float uOpacity;
+        varying float vDist;
+        void main() {
+            float pulse = 0.6 + 0.4 * sin(uTime * 2.5);
+            float bright = 1.0 + abs(vDist) * 3.0;
+            vec3 col = vec3(0.224, 1.0, 0.416) * pulse * bright;
+            gl_FragColor = vec4(col, uOpacity * pulse);
+        }
+    `,
+    transparent: true,
+    depthWrite: false
+});
+const wire1 = new THREE.LineSegments(wireGeo1, wireMat1);
+scene.add(wire1);
+
+/* --- Outer Icosahedron (detail 0, larger) --- */
+const icoGeo2 = new THREE.IcosahedronGeometry(Math.max(0.01, 2.6), 0);
+const wireGeo2 = new THREE.WireframeGeometry(icoGeo2);
+const wireMat2 = new THREE.ShaderMaterial({
+    uniforms: {
+        uTime: uniforms.uTime,
+        uMouse: uniforms.uMouse,
+        uScroll: uniforms.uScroll,
+        uOpacity: { value: 0.2 }
+    },
+    vertexShader: `
+        uniform float uTime;
+        uniform vec2 uMouse;
+        uniform float uScroll;
+        void main() {
+            vec3 pos = position;
+            float d = sin(pos.x * 3.0 + uTime * 0.8) * cos(pos.z * 2.5 + uTime * 0.6) * 0.08 * (1.0 + uScroll);
+            pos += normalize(pos + vec3(0.001)) * d;
+            pos.x += uMouse.x * 0.06;
+            pos.y += uMouse.y * 0.06;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+        }
+    `,
+    fragmentShader: `
+        uniform float uTime;
+        uniform float uOpacity;
+        void main() {
+            float pulse = 0.5 + 0.5 * sin(uTime * 1.8 + 1.0);
+            gl_FragColor = vec4(0.224, 1.0, 0.416, uOpacity * pulse);
+        }
+    `,
+    transparent: true,
+    depthWrite: false
+});
+const wire2 = new THREE.LineSegments(wireGeo2, wireMat2);
+scene.add(wire2);
+
+/* --- Orbital Rings --- */
+function createRing(radius, rotX, rotZ) {
+    const pts = [];
+    const r = Math.max(0.01, radius);
+    for (let i = 0; i <= 96; i++) {
+        const a = (i / 96) * Math.PI * 2;
+        pts.push(Math.cos(a) * r, 0, Math.sin(a) * r);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+    const mat = new THREE.LineBasicMaterial({ color: 0x39FF6A, transparent: true, opacity: 0.06 });
+    const line = new THREE.Line(geo, mat);
+    line.rotation.x = rotX;
+    line.rotation.z = rotZ;
+    return line;
+}
+const ring1 = createRing(2.8, 0.4, 0.2);
+const ring2 = createRing(3.2, -0.6, 0.8);
+const ring3 = createRing(3.6, 1.2, -0.3);
+scene.add(ring1, ring2, ring3);
+
+/* --- Particles --- */
+const particleCount = 280;
+const pPositions = new Float32Array(particleCount * 3);
+const pSizes = new Float32Array(particleCount);
+const pSpeeds = new Float32Array(particleCount);
+for (let i = 0; i < particleCount; i++) {
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(2 * Math.random() - 1);
+    const r = 2.5 + Math.random() * 2.5;
+    pPositions[i*3]   = r * Math.sin(phi) * Math.cos(theta);
+    pPositions[i*3+1] = r * Math.sin(phi) * Math.sin(theta);
+    pPositions[i*3+2] = r * Math.cos(phi);
+    pSizes[i] = 1.0 + Math.random() * 2.5;
+    pSpeeds[i] = 0.1 + Math.random() * 0.3;
+}
+const pGeo = new THREE.BufferGeometry();
+pGeo.setAttribute('position', new THREE.Float32BufferAttribute(pPositions, 3));
+pGeo.setAttribute('aSize', new THREE.Float32BufferAttribute(pSizes, 1));
+pGeo.setAttribute('aSpeed', new THREE.Float32BufferAttribute(pSpeeds, 1));
+
+const pMat = new THREE.ShaderMaterial({
+    uniforms: { uTime: uniforms.uTime },
+    vertexShader: `
+        uniform float uTime;
+        attribute float aSize;
+        attribute float aSpeed;
+        varying float vAlpha;
+        void main() {
+            vec3 pos = position;
+            float angle = uTime * aSpeed;
+            float c = cos(angle); float s = sin(angle);
+            pos.xz = mat2(c, -s, s, c) * pos.xz;
+            vec4 mv = modelViewMatrix * vec4(pos, 1.0);
+            gl_PointSize = max(1.0, aSize * (180.0 / -mv.z));
+            gl_Position = projectionMatrix * mv;
+            vAlpha = 0.25 + 0.25 * sin(uTime * 1.5 + position.x * 8.0);
+        }
+    `,
+    fragmentShader: `
+        varying float vAlpha;
+        void main() {
+            float d = length(gl_PointCoord - 0.5);
+            if (d > 0.5) discard;
+            float a = (1.0 - d * 2.0) * vAlpha;
+            gl_FragColor = vec4(0.224, 1.0, 0.416, a);
+        }
+    `,
+    transparent: true,
+    depthWrite: false
+});
+const particles = new THREE.Points(pGeo, pMat);
+scene.add(particles);
+
+/* --- Animation Loop --- */
+const clock = new THREE.Clock();
+function animate() {
+    requestAnimationFrame(animate);
+    const t = clock.getElapsedTime();
+
+    // Update shared uniforms from global data
+    const pd = window.__portfolio || { mouseX: 0, mouseY: 0, scrollY: 0 };
+    uniforms.uTime.value = t;
+    uniforms.uMouse.value.set(pd.mouseX, pd.mouseY);
+    uniforms.uScroll.value = pd.scrollY;
+
+    // Rotate wireframes at different speeds/axes
+    wire1.rotation.y = t * 0.15;
+    wire1.rotation.x = Math.sin(t * 0.1) * 0.2;
+    wire2.rotation.y = -t * 0.08;
+    wire2.rotation.z = t * 0.05;
+
+    // Rotate rings slowly
+    ring1.rotation.y = t * 0.03;
+    ring2.rotation.y = -t * 0.025;
+    ring3.rotation.y = t * 0.02;
+
+    // Particle group slow rotation
+    particles.rotation.y = t * 0.04;
+
+    renderer.render(scene, camera);
+}
+animate();
+
+/* --- Resize --- */
+function onResize() {
+    const w = container.clientWidth;
+    const h = Math.max(1, container.clientHeight);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+}
+window.addEventListener('resize', onResize);
+// Observe container resize for layout shifts
+if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(onResize).observe(container);
+}
+</script>
+
+</body>
+</html>
