@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="mikiyas — frontend engineer specializing in WebGL, Three.js, and creative development.">
-    <title>mikiyas __portfolio</title>
+    <meta name="description" content="Mikiyas Endalew — Frontend Engineer specializing in React, Next.js, TypeScript, and modern web application development.">
+    <title>Mikiyas Endalew | Frontend Engineer</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
@@ -191,10 +191,11 @@
                 </div>
                 <!-- Output lines -->
                 <div class="space-y-2 text-sm leading-relaxed">
-                    <p class="text-t-text line-reveal" data-delay="1800">frontend engineer — building things in the browser that<br>shouldn't be possible</p>
+                    <p class="text-t-text line-reveal" data-delay="1800">Frontend Engineer — Building modern web applications with React, Next.js, and TypeScript.</p>
                     <div class="h-4"></div>
                     <p class="text-t-muted text-xs line-reveal" data-delay="2200"><span class="text-t-dim">location:</span> Addis Ababa, Ethiopia</p>
-                    <p class="text-t-muted text-xs line-reveal" data-delay="2400"><span class="text-t-dim">focus:</span> React.js / Next.js / creative development</p>
+                    <p class="text-t-muted text-xs line-reveal" data-delay="2400"><span class="text-t-dim">focus:</span> focus:
+React • Next.js • TypeScript • MERN Stack</p>
                     <p class="text-t-muted text-xs line-reveal" data-delay="2600"><span class="text-t-dim">status:</span> <span class="glow-soft">open to opportunities</span></p>
                 </div>
                 <!-- Scroll indicator -->
@@ -253,7 +254,7 @@
 <footer class="relative z-10 border-t border-t-border">
     <div class="max-w-5xl mx-auto px-6 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-t-muted">
         <span>&gt; session ended — connection closed</span>
-        <span>mikiendialem &copy; 2026 — built with three.js + caffeine</span>
+        <span>mikiendialem &copy; 2026 — Built with HTML, Tailwind CSS, JavaScript & Three.js</span>
     </div>
 </footer>
 
@@ -262,74 +263,136 @@
 (function() {
     /* --- Data --- */
     const skillsData = {
-        backend: { "node.js": 95, "Express": 85, "Django": 60, "MongoDb": 80 },
-        frontend: { "typescript": 92, "react": 90, "vue": 78, "next": 70 },
-        tooling: { "vite": 88, "webpack": 75, "git": 90, "ci/cd": 72 }
-    };
+            frontend: {
+                React: 95,
+                NextJS: 90,
+                TypeScript: 88,
+                JavaScript: 95,
+                TailwindCSS: 90
+            },
+
+            backend: {
+                NodeJS: 82,
+                ExpressJS: 80,
+                MongoDB: 78,
+                RESTAPI: 85
+            },
+
+            tools: {
+                Git: 90,
+                Firebase: 80,
+                Figma: 75,
+                Vite: 88
+            }
+        };
 
     const projectsData = [
-        {
-            perm: "drwxr-xr-x", items: "12", user: "miki", group: "staff", size: "4096", date: "Jan 15",
-            name: "smctraderapp/", desc: "Native Android application built with Kotlin that empowers Smart Money Concepts traders with market analysis tools, trade tracking, and a clean, user-friendly interface for improving trading performance.",
-            tags: ["Kotlin", "Next.js", "React"]
-        },
-        {
-            perm: "drwxr-xr-x", items: "8", user: "miki", group: "staff", size: "2816", date: "Dec 03",
-            name: "TradeTracker/", desc: "Web-based trading journal developed with Next.js that enables traders to track trades, analyze performance metrics, manage trading history, and improve decision-making with real-time insights.",
-            tags: ["Next.js", "React", "TypeScript"]
-        },
-        {
-            perm: "drwxr-xr-x", items: "10", user: "miki", group: "staff", size: "3584", date: "Nov 20",
-            name: "CacheDev/", desc: "MERN-based Twitter sentiment analysis platform developed as a CacheDev group project, enabling real-time data collection, sentiment classification, and interactive visualization of social media trends through scalable APIs and dynamic dashboards.",
-            tags: ["React.js", "Node.js", "Express.js", "MongoDb"]
-        },
-        {
-            perm: "drwxr-xr-x", items: "6", user: "miki", group: "staff", size: "2048", date: "Oct 08",
-            name: "Online Food Ordering System/", desc: "Scalable online food ordering platform with dynamic menu management, cart and checkout flow, and real-time order tracking, designed for high-performance user experience and streamlined restaurant operations.",
-            tags: ["React", "SQLite", "Java", "Django"]
-        }
-    ];
+    {
+        perm: "drwxr-xr-x",
+        items: "12",
+        user: "miki",
+        group: "staff",
+        size: "4096",
+        date: "Jan 15",
+        name: "SMCTraderApp/",
+        desc: "Android application designed for Smart Money Concepts (SMC) traders, featuring trade journaling, market structure analysis, watchlists, and performance tracking through an intuitive mobile interface.",
+        tags: ["Kotlin", "Android", "Material Design"],
+        github:"https://github.com/mikiendialem/miki",
+        demo:" "
+    },
+    {
+        perm: "drwxr-xr-x",
+        items: "8",
+        user: "miki",
+        group: "staff",
+        size: "2816",
+        date: "Dec 03",
+        name: "TradeTracker/",
+        desc: "Modern trading journal built with Next.js and TypeScript that helps traders record trades, monitor performance, analyze trading statistics, and identify strengths and weaknesses through interactive dashboards.",
+        tags: ["Next.js", "React", "TypeScript", "Tailwind CSS","Supabase"],
+        github:"https://github.com/mikiendialem/Hackaton",
+        demo:"https://trade-tracker-nu.vercel.app/login"
+    },
+    {
+        perm: "drwxr-xr-x",
+        items: "10",
+        user: "miki",
+        group: "staff",
+        size: "3584",
+        date: "Nov 20",
+        name: "Eazope Medical assistant/",
+        desc: "Full-stack python and typescript project for medical assistant, RESTful APIs, and interactive analytics dashboards for visualizing social media trends.",
+        tags: ["React", "Typescript", "Python", "REST API"],
+        github:"https://github.com/mikiendialem/medicalassistantproject-Data-engineering-task1-",
+        demo:" "
+    },
+    {
+        perm: "drwxr-xr-x",
+        items: "6",
+        user: "miki",
+        group: "staff",
+        size: "2048",
+        date: "Oct 08",
+        name: "OnlineFoodOrdering/",
+        desc: "Full-stack food ordering platform featuring secure authentication, menu management, shopping cart, order processing, and an intuitive user experience for both customers and administrators.",
+        tags: [ "Java", "SQLite", "REST API"],
+        github:"https://github.com/mikiendialem/online_food",
+        demo:" "
+    }
+];
 
     const experienceData = [
-        {
-            date: "2025.10 — present",
-            role: "senior frontend engineer",
-            company: "Eazope Degital Solution",
-            points: [
-                "built real-time 3D collaboration engine with operational transform conflict resolution",
-                "reduced bundle size 42% through aggressive tree-shaking and dynamic imports",
-                "established shader code review standards and glsl linting pipeline"
-            ]
-        },
-        {
-            date: "2024.02 — 2024.04",
-            role: "frontend engineer Intern",
-            company: "InternCarrer",
-            points: [
-                "developed shader-based data visualization for financial analytics dashboards",
-                "implemented custom multi-pass render pipeline with bloom and SSAO post-processing",
-                "spearheaded migration from webpack 4 to vite, cutting dev builds from 28s to 1.8s"
-            ]
-        },
-        {
-            date: "2023.06 — 2023.09",
-            role: "frontend developer Intern",
-            company: "Nuna Tech",
-            points: [
-                "Developed an UML for hospital management system using React and Django",
-                "created shared component library adopted across 8 client projects",
-                "introduced automated visual regression testing, catching 30+ UI bugs pre-release",
-                "designed and implemented accessible color systems meeting WCAG AAA contrast"
-            ]
-        }
-    ];
+                    
+                {
+                    date: "2026.06 — Present",
+                    role: "Electrical Engineering Intern",
+                    company: "Ethio Electric Power (EEP)",
+                    points: [
+                        "Observed SCADA-based real-time power system operations and dispatch workflows.",
+                        "Studied Automatic Generation Control (AGC), Area Control Error (ACE), and real-time grid monitoring.",
+                        "Collaborated with engineers to understand power system planning, operation, and control."
+                    ]
+                },
+                {
+                    date: "2025.10 — Present",
+                    role: "Founder & Frontend Developer",
+                    company: "Eazope Digital Solution",
+                    points: [
+                        "Founded and developed web applications for clients using React, Next.js, and TypeScript.",
+                        "Designed modern, responsive user interfaces with a strong focus on performance and user experience.",
+                        "Managed projects from planning and UI design through deployment and maintenance."
+                    ]
+                },
+                {
+                    date: "2024.02 — 2024.04",
+                    role: "Frontend Developer Intern",
+                    company: "InternCareer",
+                    points: [
+                        "Developed responsive user interfaces using React.js.",
+                        "Built reusable UI components to improve development efficiency.",
+                        "Worked with Git and GitHub in collaborative development environments."
+                    ]
+                },
+
+                {
+                    date: "2023.06 — 2023.09",
+                    role: "Frontend Developer Intern",
+                    company: "Nuna Tech",
+                    points: [
+                        "Developed frontend interfaces for a Hospital Management System.",
+                        "Worked with React.js and Django-based APIs.",
+                        "Collaborated with team members using Agile development practices."
+                    ]
+                }
+            ];
 
     const contactData = {
-        github:   "github.com/mikiendialem",
-        email:    "femibiki273@gmail.com",
-        twitter:  "@mikiendialem41",
-        linkedin: "linkedin.com/in/mikiyas-alem"
-    };
+            Github: "https://github.com/mikiendialem",
+            LinkedIn: "https://linkedin.com/in/mikiyas-alem",
+            Email: "femibiki273@gmail.com",
+            Portfolio: "https://mikiyasalem.vercel.app",
+            Location: "Addis Ababa, Ethiopia"
+        };
 
     /* --- JSON Syntax Highlighting --- */
     function highlightJSON(obj) {
@@ -369,7 +432,7 @@
     const projGrid = document.getElementById('project-grid');
     projectsData.forEach(p => {
         const card = document.createElement('div');
-        card.className = 'proj-card tpanel p-4 sm:p-5';
+        card.className ='proj-card tpanel p-5 sm:p-6 flex flex-col justify-between';
         card.setAttribute('role', 'article');
         card.setAttribute('tabindex', '0');
         card.setAttribute('aria-label', p.name);
@@ -378,11 +441,37 @@
                 <span class="text-t-green">${p.perm}</span>
                 <span>${p.items} ${p.user} ${p.group} ${p.size} ${p.date}</span>
             </div>
-            <div class="text-t-green font-bold text-sm mb-2">${p.name}</div>
-            <p class="text-t-text text-xs leading-relaxed mb-3 opacity-80">${p.desc}</p>
-            <div class="flex flex-wrap gap-1.5">
-                ${p.tags.map(t => `<span class="text-[10px] px-2 py-0.5 border border-t-border text-t-muted">${t}</span>`).join('')}
+            <div class="text-t-green font-bold text-base mb-2 tracking-wide">${p.name}
             </div>
+            <p class="text-t-text text-xs leading-relaxed mb-4 opacity-90">${p.desc}</p>
+            <div class="flex flex-wrap gap-2 mb-4">
+                ${p.tags.map(tag => `
+                    <span class="text-[10px] px-2 py-1 border border-t-border rounded text-t-muted">
+                        ${tag}
+                    </span>
+                `).join('')}
+            </div>
+            <div class="flex gap-3 mt-auto">
+                <a href="${p.github}"
+                target="_blank"
+                class="flex items-center gap-2 px-3 py-2 border border-t-green text-t-green text-xs rounded hover:bg-t-green hover:text-black transition">
+                    <i class="fab fa-github"></i>
+                    GitHub
+                </a>
+                ${
+                    p.demo
+                        ? `
+                        <a href="${p.demo}"
+                        target="_blank"
+                        class="flex items-center gap-2 px-3 py-2 border border-t-border text-t-text text-xs rounded hover:border-t-green hover:text-t-green transition">
+
+                            <i class="fas fa-arrow-up-right-from-square"></i>
+                            Live Demo
+                        </a>
+                        `
+                        : ""
+                }
+        </div>
         `;
         projGrid.appendChild(card);
     });
@@ -409,7 +498,7 @@
 
     /* --- Typing Effect for Name --- */
     const nameEl = document.getElementById('typed-name');
-    const nameText = 'mikiyas endalew';
+    const nameText = 'Mikiyas Endalew';
     let charIndex = 0;
     function typeChar() {
         if (charIndex < nameText.length) {
